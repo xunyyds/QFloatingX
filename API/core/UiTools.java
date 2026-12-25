@@ -319,17 +319,11 @@ void setSwitch(TextView v, boolean o, int c) {
 
 boolean shouldKeepOriginalColor(View view) {
     if (view == null) return false;
-    Object tag = view.getTag(TAG_KEEP_ORIGINAL_COLOR);
-    return tag != null && Boolean.TRUE.equals(tag);
+    return false;
 }
 
 void animateTextColor(final TextView textView, int fromColor, int toColor, long duration) {
-    if (textView == null || textView != null && Boolean.TRUE.equals(textView.getTag("skip_animation"))) {
-        if (textView != null) {
-            textView.setTextColor(toColor);
-        }
-        return;
-    }
+    if (textView == null) return;
     
     if (Looper.myLooper() != Looper.getMainLooper()) {
         final int finalToColor = toColor;
@@ -1536,10 +1530,6 @@ void updateViewStylesRecursively(View view, int textColor, Typeface tf, float fo
     if (view == null) return;
     
     try {
-        if (view != null && Boolean.TRUE.equals(view.getTag("skip_theme"))) {
-            return;
-        }
-        
         if (view instanceof TextView) {
             TextView tv = (TextView) view;
             
@@ -1559,16 +1549,10 @@ void updateViewStylesRecursively(View view, int textColor, Typeface tf, float fo
             }
             
             if (!isEditText) {
-                int customColor = (tv != null && tv.getTag("custom_text_color") instanceof Integer) ? (Integer)tv.getTag("custom_text_color") : -1;
-                if (customColor != -1) {
-                    int currentColor = tv.getCurrentTextColor();
-                    if (currentColor != customColor) {
-                        animateTextColor(tv, currentColor, customColor, (tv != null && tv.getTag("animation_duration") instanceof Long) ? (Long)tv.getTag("animation_duration") : 300L);
-                    }
-                } else if (!shouldKeepOriginalColor(tv) && tv.getBackground() == null) {
+                if (!shouldKeepOriginalColor(tv) && tv.getBackground() == null) {
                     int currentColor = tv.getCurrentTextColor();
                     if (isDefaultTextColor(currentColor)) {
-                        animateTextColor(tv, currentColor, textColor, (tv != null && tv.getTag("animation_duration") instanceof Long) ? (Long)tv.getTag("animation_duration") : 300L);
+                        animateTextColor(tv, currentColor, textColor, 300L);
                     }
                 }
             }
